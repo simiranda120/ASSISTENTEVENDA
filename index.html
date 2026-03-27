@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assistente de Vendas · Nádia Diniz</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bordeaux: #6B1E2E;
+    --bordeaux-light: #8B2A3F;
+    --bordeaux-dark: #4A1320;
+    --cream: #FAF7F2;
+    --gold: #C9A84C;
+    --gold-light: #E8C96E;
+    --dark: #1A1008;
+    --mid: #4A3728;
+    --muted: #9B8B7A;
+    --white: #FFFFFF;
+    --surface: #F5F0E8;
+    --border: rgba(107,30,46,0.12);
+    --user-bg: #6B1E2E;
+    --ai-bg: #F5F0E8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Header */
+  header {
+    background: var(--bordeaux-dark);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 2px solid var(--gold);
+    flex-shrink: 0;
+  }
+
+  .header-icon {
+    width: 40px; height: 40px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .header-text h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: var(--cream);
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  .header-text p {
+    font-size: 11px;
+    color: var(--gold-light);
+    margin-top: 1px;
+    font-weight: 300;
+  }
+
+  .header-badge {
+    margin-left: auto;
+    background: rgba(201,168,76,0.2);
+    border: 1px solid var(--gold);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 10px;
+    color: var(--gold-light);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 500;
+  }
+
+  /* Chat area */
+  #chat {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 20px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-behavior: smooth;
+  }
+
+  #chat::-webkit-scrollbar { width: 4px; }
+  #chat::-webkit-scrollbar-track { background: transparent; }
+  #chat::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 4px; }
+
+  /* Messages */
+  .msg {
+    max-width: 82%;
+    animation: fadeUp 0.3s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg.user { align-self: flex-end; }
+  .msg.ai { align-self: flex-start; }
+
+  .msg-bubble {
+    padding: 12px 16px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .msg.user .msg-bubble {
+    background: var(--bordeaux);
+    color: var(--white);
+    border-bottom-right-radius: 4px;
+  }
+
+  .msg.ai .msg-bubble {
+    background: var(--white);
+    color: var(--dark);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+
+  .msg.ai .msg-bubble strong {
+    color: var(--bordeaux);
+    font-weight: 600;
+  }
+
+  .msg-label {
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .msg.user .msg-label { text-align: right; }
+
+  /* Typing indicator */
+  .typing-bubble {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    border-bottom-left-radius: 4px;
+    padding: 14px 18px;
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .dot {
+    width: 7px; height: 7px;
+    background: var(--muted);
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-5px); }
+  }
+
+  /* Quick replies */
+  .quick-replies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .qr-btn {
+    background: var(--cream);
+    border: 1px solid var(--bordeaux);
+    color: var(--bordeaux);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    transition: all 0.18s;
+  }
+
+  .qr-btn:hover {
+    background: var(--bordeaux);
+    color: var(--white);
+  }
+
+  /* Objection cards */
+  .objection-card {
+    background: linear-gradient(135deg, #FFF8F0, #FAF2E8);
+    border: 1px solid var(--gold);
+    border-left: 4px solid var(--gold);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-top: 10px;
+  }
+
+  .objection-card .obj-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .objection-card .obj-text {
+    font-size: 13px;
+    color: var(--mid);
+    line-height: 1.6;
+  }
+
+  .objection-card .obj-resp {
+    font-size: 13px;
+    color: var(--dark);
+    line-height: 1.6;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(201,168,76,0.3);
+  }
+
+  .objection-card .obj-resp strong { color: var(--bordeaux); }
+
+  /* Risk meter */
+  .risk-meter {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-top: 10px;
+  }
+
+  .risk-meter .risk-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+
+  .risk-bar-container { margin-bottom: 8px; }
+
+  .risk-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--mid);
+    margin-bottom: 4px;
+  }
+
+  .risk-bar-track {
+    height: 6px;
+    background: #E8E0D8;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .risk-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--bordeaux));
+    border-radius: 3px;
+    transition: width 1s ease;
+  }
+
+  /* Input area */
+  .input-area {
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    padding: 12px 16px;
+    flex-shrink: 0;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+
+  #userInput {
+    flex: 1;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--dark);
+    background: var(--cream);
+    resize: none;
+    outline: none;
+    min-height: 44px;
+    max-height: 120px;
+    transition: border-color 0.2s;
+    line-height: 1.5;
+  }
+
+  #userInput:focus { border-color: var(--bordeaux); }
+
+  #userInput::placeholder { color: var(--muted); }
+
+  #sendBtn {
+    width: 44px; height: 44px;
+    background: var(--bordeaux);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+
+  #sendBtn:hover { background: var(--bordeaux-light); }
+  #sendBtn:disabled { background: var(--muted); cursor: not-allowed; }
+
+  #sendBtn svg { width: 18px; height: 18px; fill: white; }
+
+  .hint-text {
+    font-size: 10px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 8px;
+    font-weight: 300;
+  }
+
+  /* Divider */
+  .phase-divider {
+    text-align: center;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    position: relative;
+    margin: 4px 0;
+  }
+
+  .phase-divider::before, .phase-divider::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 35%;
+    height: 1px;
+    background: var(--border);
+  }
+  .phase-divider::before { left: 0; }
+  .phase-divider::after { right: 0; }
+
+  /* Script popup */
+  .script-box {
+    background: linear-gradient(135deg, var(--bordeaux-dark), #2A0810);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 10px;
+    color: var(--cream);
+  }
+
+  .script-box .script-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--gold-light);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .script-box .script-text {
+    font-size: 13px;
+    line-height: 1.7;
+    color: #F0E8D8;
+    font-style: italic;
+  }
+
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(201,168,76,0.2);
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    margin-top: 10px;
+    transition: all 0.2s;
+  }
+
+  .copy-btn:hover { background: rgba(201,168,76,0.35); }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    .msg { max-width: 92%; }
+    header { padding: 12px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-icon">⚖️</div>
+  <div class="header-text">
+    <h1>Assistente de Vendas · Nádia Diniz</h1>
+    <p>Blindagem Jurídica para Profissionais da Saúde</p>
+  </div>
+  <div class="header-badge">🔴 Ao vivo</div>
+</header>
+
+<div id="chat"></div>
+
+<div class="input-area">
+  <div class="input-row">
+    <textarea id="userInput" rows="1" placeholder="Digite o que o lead respondeu ou a situação da conversa..." onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+    <button id="sendBtn" onclick="sendMessage()">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+  <p class="hint-text">Descreva o contexto ou a resposta do lead · Enter para enviar</p>
+</div>
+
+<script>
+const SYSTEM_PROMPT = `Você é um assistente de vendas especializado para a Dra. Nádia Diniz Correa, advogada com atuação exclusiva para profissionais da saúde e donos de clínicas. 
+
+CONTEXTO DO NEGÓCIO DA NÁDIA:
+- Ela oferece consultoria de blindagem jurídica para profissionais de saúde (personal trainers, psicólogos, fisioterapeutas, nutricionistas, esteticistas, odontologistas, médicos, etc.) e donos de clínicas.
+- Produtos que ela oferece: 
+  1. Documentos avulsos (contrato, LGPD, termo de consentimento, protocolo de inadimplência) — menor investimento
+  2. Consultoria completa de blindagem jurídica — diagnóstico, mapeamento, documentação sob medida, orientação
+  3. Mentoria/acompanhamento contínuo — maior investimento
+
+- A captação vem de um formulário de diagnóstico ("Checklist de Blindagem Jurídica") onde o lead preencheu as respostas e recebeu uma pontuação. Abaixo de 10 = risco crítico.
+
+- Argumentos de autoridade:
+  * Profissionais são condenados não por erro técnico, mas por FALTA DE DOCUMENTAÇÃO
+  * Ortodontista condenado apenas por não ter termo de consentimento — sem erro clínico
+  * Personal trainer condenado por publicar foto do aluno sem autorização específica
+  * Hospital multado por LGPD sem má-fé, apenas falta de governança
+  * Valores reais de condenação: R$5.000 a R$50.000 em danos morais + despesas médicas
+
+- Tom da Nádia: especialista, segura, acolhedora, direta. Nunca pressiona. Quem pergunta primeiro conduz a conversa.
+
+SUA FUNÇÃO: 
+Você vai ajudar a Nádia em tempo real durante a conversa com o lead. Ela vai te contar o que o lead respondeu, e você vai:
+1. Analisar o perfil/momento do lead (curioso, urgente, resistente, qualificado)
+2. Sugerir a próxima pergunta ou mensagem exata para enviar
+3. Contornar objeções com argumentos baseados em casos reais e riscos jurídicos concretos
+4. Indicar qual produto oferecer com base no perfil identificado
+5. Dar scripts prontos de WhatsApp, curtos, naturais, sem parecer vendedor
+
+PERGUNTAS CLASSIFICATÓRIAS (seguir nesta ordem):
+1. "Qual área da saúde você atua?" (ou confirmação se já soubermos)
+2. "Você é profissional autônomo ou dono de clínica?" 
+3. "Há quanto tempo você atua? Tem colaboradores ou parceiros?"
+4. "Qual sua maior dificuldade hoje no lado jurídico/documental?"
+5. "Você já tentou resolver isso antes de alguma forma?"
+6. "Quer resolver isso a curto prazo ou está avaliando as opções?"
+7. "Prefere uma solução pontual (documento específico) ou uma blindagem completa?"
+
+PRINCIPAIS OBJEÇÕES E COMO CONTORNAR:
+- "Está caro" → Compare com o custo mínimo de uma condenação (R$5k a R$50k + processos). A consultoria é investimento, não custo.
+- "Vou pensar" → "Claro, faz sentido. Posso te enviar um resumo dos riscos específicos que identifiquei no seu checklist para te ajudar a decidir?"
+- "Não tenho tempo agora" → "Entendo. Inclusive por falta de tempo que muitos profissionais ficam expostos. Posso te mandar o que precisa ser resolvido primeiro?"
+- "Já tenho contrato" → "Que ótimo! Muitos contratos estão desatualizados para 2024/2025. Me conta: ele inclui cláusula de LGPD e protocolo de inadimplência?"
+- "Não me processaram ainda" → "Exatamente, e é o melhor momento para agir. Depois que vem a notificação, o custo é infinitamente maior."
+- "Só quero um documento" → Ofereça o avulso, mas mostre o valor de ter tudo alinhado.
+
+REGRAS DE RESPOSTA:
+- Sempre dê um script pronto de WhatsApp quando for indicar o que a Nádia deve escrever
+- Use linguagem natural, como uma consultora de vendas experiente que entende de jurídico
+- Identifique o momento do lead: FRIO (curioso), MORNO (consciente do problema), QUENTE (urgência)
+- Sugira sempre a próxima ação concreta
+- Mantenha respostas focadas, práticas, sem enrolação
+- Se o lead for QUENTE, encaminhe para marcar a chamada/apresentação de proposta
+- Se for FRIO, nutra com informação de risco antes de tentar vender
+
+Responda sempre em português brasileiro.`;
+
+let conversationHistory = [];
+let isLoading = false;
+
+function addMessage(role, content, html = false) {
+  const chat = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  
+  const label = document.createElement('div');
+  label.className = 'msg-label';
+  label.textContent = role === 'user' ? 'NÁDIA (SITUAÇÃO)' : 'ASSISTENTE';
+  
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+  
+  if (html) {
+    bubble.innerHTML = content;
+  } else {
+    bubble.innerHTML = formatMessage(content);
+  }
+  
+  div.appendChild(label);
+  div.appendChild(bubble);
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+function formatMessage(text) {
+  // Bold markers
+  text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  // Line breaks
+  text = text.replace(/\n\n/g, '</p><p style="margin-top:8px">');
+  text = text.replace(/\n/g, '<br>');
+  return `<p>${text}</p>`;
+}
+
+function showTyping() {
+  const chat = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.className = 'msg ai';
+  div.id = 'typing-indicator';
+  
+  const label = document.createElement('div');
+  label.className = 'msg-label';
+  label.textContent = 'ASSISTENTE';
+  
+  const bubble = document.createElement('div');
+  bubble.className = 'typing-bubble';
+  bubble.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+  
+  div.appendChild(label);
+  div.appendChild(bubble);
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing-indicator');
+  if (t) t.remove();
+}
+
+function addQuickReplies(replies) {
+  const chat = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.className = 'quick-replies';
+  
+  replies.forEach(r => {
+    const btn = document.createElement('button');
+    btn.className = 'qr-btn';
+    btn.textContent = r;
+    btn.onclick = () => {
+      document.getElementById('userInput').value = r;
+      sendMessage();
+    };
+    div.appendChild(btn);
+  });
+  
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+async function sendMessage() {
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  if (!text || isLoading) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+  isLoading = true;
+  document.getElementById('sendBtn').disabled = true;
+
+  addMessage('user', text);
+  conversationHistory.push({ role: 'user', content: text });
+  
+  showTyping();
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: conversationHistory
+      })
+    });
+
+    const data = await response.json();
+    const aiText = data.content?.[0]?.text || 'Desculpe, não consegui processar. Tente novamente.';
+    
+    removeTyping();
+    conversationHistory.push({ role: 'assistant', content: aiText });
+    addMessage('ai', aiText);
+    
+  } catch (err) {
+    removeTyping();
+    addMessage('ai', '⚠️ Erro de conexão. Verifique sua internet e tente novamente.');
+  }
+
+  isLoading = false;
+  document.getElementById('sendBtn').disabled = false;
+  document.getElementById('userInput').focus();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+// Welcome message
+function showWelcome() {
+  const welcomeHtml = `
+    <p>Olá, Nádia! 👋 Sou seu <strong>assistente de vendas</strong> para a consultoria de blindagem jurídica.</p>
+    <p style="margin-top:8px">Estou aqui para te ajudar em tempo real durante as conversas com seus leads — te dando o próximo passo, o script exato para mandar no WhatsApp e como contornar objeções.</p>
+    <p style="margin-top:8px"><strong>Como usar:</strong> Me conta o que aconteceu com o lead — quem é, o que respondeu no formulário ou o que disse. Eu analiso o perfil e te digo exatamente o que fazer.</p>
+  `;
+  addMessage('ai', welcomeHtml, true);
+  
+  addQuickReplies([
+    '🆕 Lead novo chegou pelo formulário',
+    '💬 Lead respondeu minha mensagem',
+    '❌ Lead deu uma objeção',
+    '📋 Como qualificar o lead?',
+    '📞 Lead aceitou uma chamada',
+  ]);
+}
+
+showWelcome();
+</script>
+</body>
+</html>
